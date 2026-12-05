@@ -16,6 +16,10 @@ import BorrowRequestsAdmin from './pages/admin/BorrowRequestsAdmin';
 import SpaceBooking from './pages/SpaceBooking';
 import MyBookings from './pages/MyBookings';
 import BookingsAdmin from './pages/admin/BookingsAdmin';
+import AboutSdg from './pages/AboutSdg';
+import MyWaitlist from './pages/MyWaitlist';
+import WaitlistAdmin from './pages/admin/WaitlistAdmin';
+import ImpactStats from './pages/admin/ImpactStats';
 
 function Home() {
   const [featured, setFeatured] = useState([]);
@@ -76,16 +80,6 @@ function Home() {
   );
 }
 
-function About() {
-  return (
-    <main className="simple-page">
-      <p className="eyebrow">Our purpose</p>
-      <h1>Learning belongs to everyone.</h1>
-      <p>We support SDG 4: Quality Education by making community learning resources welcoming and accessible.</p>
-    </main>
-  );
-}
-
 function App() {
   const { user, logout } = useAuth();
   const { items } = useReadingList();
@@ -98,11 +92,12 @@ function App() {
         </Link>
         <nav aria-label="Main navigation">
           <Link to="/catalog">Catalog</Link>
-          <Link to="/about">About</Link>
+          <Link to="/about">Our SDG</Link>
           {user && <Link to="/reading-list">My list{items.length ? ` (${items.length})` : ''}</Link>}
           {user && <Link to="/my-requests">Loans</Link>}
           {user && <Link to="/spaces/book">Study space</Link>}
           {user && <Link to="/my-bookings">Bookings</Link>}
+          {user?.role === 'PATRON' && <Link to="/my-waitlist">Waitlist</Link>}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin">Admin</Link>
           )}
@@ -111,6 +106,12 @@ function App() {
           )}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin/bookings">Bookings</Link>
+          )}
+          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
+            <Link to="/admin/waitlist">Waitlist</Link>
+          )}
+          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
+            <Link to="/admin/stats">Impact</Link>
           )}
           {user ? (
             <button className="nav-user" type="button" onClick={logout}>
@@ -125,7 +126,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/books/:id" element={<BookDetail />} />
-        <Route path="/about" element={<About />} />
+        <Route path="/about" element={<AboutSdg />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
@@ -161,6 +162,14 @@ function App() {
           }
         />
         <Route
+          path="/my-waitlist"
+          element={
+            <ProtectedRoute roles={['PATRON']}>
+              <MyWaitlist />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
@@ -181,6 +190,22 @@ function App() {
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
               <BookingsAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/waitlist"
+          element={
+            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+              <WaitlistAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/stats"
+          element={
+            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+              <ImpactStats />
             </ProtectedRoute>
           }
         />
