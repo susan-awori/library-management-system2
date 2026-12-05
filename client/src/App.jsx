@@ -13,6 +13,9 @@ import ReadingList from './pages/ReadingList';
 import BooksAdmin from './pages/admin/BooksAdmin';
 import MyBorrowRequests from './pages/MyBorrowRequests';
 import BorrowRequestsAdmin from './pages/admin/BorrowRequestsAdmin';
+import SpaceBooking from './pages/SpaceBooking';
+import MyBookings from './pages/MyBookings';
+import BookingsAdmin from './pages/admin/BookingsAdmin';
 
 function Home() {
   const [featured, setFeatured] = useState([]);
@@ -98,11 +101,16 @@ function App() {
           <Link to="/about">About</Link>
           {user && <Link to="/reading-list">My list{items.length ? ` (${items.length})` : ''}</Link>}
           {user && <Link to="/my-requests">Loans</Link>}
+          {user && <Link to="/spaces/book">Study space</Link>}
+          {user && <Link to="/my-bookings">Bookings</Link>}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin">Admin</Link>
           )}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin/borrow-requests">Requests</Link>
+          )}
+          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
+            <Link to="/admin/bookings">Bookings</Link>
           )}
           {user ? (
             <button className="nav-user" type="button" onClick={logout}>
@@ -137,6 +145,22 @@ function App() {
           }
         />
         <Route
+          path="/spaces/book"
+          element={
+            <ProtectedRoute roles={['PATRON']}>
+              <SpaceBooking />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-bookings"
+          element={
+            <ProtectedRoute>
+              <MyBookings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
@@ -149,6 +173,14 @@ function App() {
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
               <BorrowRequestsAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+              <BookingsAdmin />
             </ProtectedRoute>
           }
         />
