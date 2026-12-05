@@ -1,1 +1,43 @@
-# library-management-system2
+# Open Shelf | Community Library
+
+A community library platform supporting **UN Sustainable Development Goal 4: Quality Education**. Open Shelf aims to make learning resources and community study spaces easier for everyone to access.
+
+## Phase 1 setup
+
+Requirements: Node.js 20+ and PostgreSQL 14+.
+
+1. Copy `api/.env.example` to `api/.env` and set `DATABASE_URL` to your PostgreSQL database.
+2. In `api/`, install dependencies and prepare the database:
+
+   ```sh
+   npm install
+   npx prisma generate
+   npx prisma migrate dev
+   npm run prisma:seed
+   npm run start:dev
+   ```
+
+3. In `client/`, install dependencies, copy `.env.example` to `.env`, and start the Vite development server:
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+The API health check is available at `http://localhost:3000/health`; the client runs at `http://localhost:5173`.
+
+### Seed demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Patron | `patron@example.com` | `Patron123!` |
+| Librarian | `librarian@example.com` | `Librarian123!` |
+| Admin | `admin@example.com` | `Admin123!` |
+
+These are local demonstration credentials only. Do not use them in a deployed environment.
+
+The API and client are being implemented in phases; this first phase establishes the project foundation, data model, seed data, and initial SDG 4 landing page.
+
+## Development assistance
+
+This project was planned and implemented with AI-assisted development support. Final implementation decisions, review, testing, customization, and project ownership remain the responsibility of the project author and contributor team.
