@@ -1,4 +1,8 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
 
 function Home() {
   return (
@@ -50,6 +54,7 @@ function About() {
 }
 
 function App() {
+  const { user, logout } = useAuth();
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -60,13 +65,32 @@ function App() {
         <nav aria-label="Main navigation">
           <Link to="/catalog">Catalog</Link>
           <Link to="/about">About</Link>
-          <Link className="nav-cta" to="/catalog">Find a book</Link>
+          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
+            <Link to="/admin">Admin</Link>
+          )}
+          {user ? (
+            <button className="nav-user" type="button" onClick={logout}>
+              Sign out <span aria-hidden="true">·</span> {user.name}
+            </button>
+          ) : (
+            <Link className="nav-cta" to="/login">Sign in</Link>
+          )}
         </nav>
       </header>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/about" element={<About />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+              <main className="simple-page"><p className="eyebrow">Staff access</p><h1>Library management</h1></main>
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<Home />} />
       </Routes>
       <footer className="site-footer">
