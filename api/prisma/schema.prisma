@@ -135,6 +135,6 @@ model WaitlistEntry {
   user      User          @relation(fields: [userId], references: [id])
   book      Book          @relation(fields: [bookId], references: [id])
 
-  @@unique([userId, bookId])
   @@index([bookId, status, createdAt])
+  @@index([userId, bookId, status])
 }

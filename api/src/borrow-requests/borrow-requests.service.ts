@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { BorrowStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { WaitlistService } from '../waitlist/waitlist.service';
 import { assertBorrowTransition, calculateFine } from './borrow-requests.logic';
 
 const borrowRequestInclude = {
@@ -10,7 +11,10 @@ const borrowRequestInclude = {
 
 @Injectable()
 export class BorrowRequestsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly waitlistService: WaitlistService
+  ) {}
 
   async create(userId: string, bookId: string) {
     const book = await this.prisma.book.findUnique({
@@ -84,6 +88,7 @@ export class BorrowRequestsService {
       if (requestUpdate.count !== 1) {
         throw new ConflictException('This borrow request has already changed');
       }
+      await this.waitlistService.fulfillNotified(transaction, request.userId, request.bookId);
       return transaction.borrowRequest.findUniqueOrThrow({
         where: { id },
         include: borrowRequestInclude
@@ -123,6 +128,7 @@ export class BorrowRequestsService {
       if (requestUpdate.count !== 1) {
         throw new ConflictException('This borrow request has already changed');
       }
+      await this.waitlistService.notifyNext(transaction, request.bookId);
       return transaction.borrowRequest.findUniqueOrThrow({
         where: { id },
         include: borrowRequestInclude
