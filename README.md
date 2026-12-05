@@ -36,7 +36,7 @@ The API health check is available at `http://localhost:3000/health`; the client 
 
 These are local demonstration credentials only. Do not use them in a deployed environment.
 
-The API and client are being implemented in phases. The current foundation includes JWT authentication with role checks, book and genre APIs, a searchable catalog, staff book/genre management, and patron reading lists, alongside the SDG 4 landing page.
+The API and client are being implemented in phases. Current features include JWT authentication with role checks, book and genre APIs, a searchable catalog, staff book/genre management, patron reading lists, and tracked borrowing with KES 20-per-day overdue fines, alongside the SDG 4 landing page.
 
 ## Development assistance
 
