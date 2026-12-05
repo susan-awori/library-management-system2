@@ -26,6 +26,10 @@ Requirements: Node.js 20+ and PostgreSQL 14+.
 
 The API health check is available at `http://localhost:3000/health`; the client runs at `http://localhost:5173`.
 
+### Run tests
+
+From `api/`, run the unit tests with `npm test` or coverage with `npm run test:cov`. HTTP e2e tests require `TEST_DATABASE_URL` to point to a dedicated database whose name contains `test` or `e2e`; apply the Prisma migrations to that database before running `npm run test:e2e`. The e2e setup refuses test database URLs that do not meet that separation check.
+
 ### Seed demo accounts
 
 | Role | Email | Password |
