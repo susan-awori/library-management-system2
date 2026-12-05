@@ -1,10 +1,31 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext';
+import { useReadingList } from './context/ReadingListContext';
+import { api } from './api/client';
+import BookCard from './components/BookCard';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Catalog from './pages/Catalog';
+import BookDetail from './pages/BookDetail';
+import ReadingList from './pages/ReadingList';
+import BooksAdmin from './pages/admin/BooksAdmin';
 
 function Home() {
+  const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [featuredError, setFeaturedError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api.get('/books?limit=4')
+      .then((result) => { if (active) setFeatured(result.items); })
+      .catch((caught) => { if (active) setFeaturedError(caught.message || 'Unable to load featured books'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main>
       <section className="hero">
@@ -29,16 +50,23 @@ function Home() {
         </div>
         <p>Find a book, make time for focused study, and take your next step in a community that welcomes every learner.</p>
       </section>
-    </main>
-  );
-}
-
-function Catalog() {
-  return (
-    <main className="simple-page">
-      <p className="eyebrow">Browse and discover</p>
-      <h1>Library catalog</h1>
-      <p>The catalog will be available as the library services are added.</p>
+      <section className="featured-section">
+        <div className="section-heading">
+          <div><p className="eyebrow">A few places to begin</p><h2>Featured reads</h2></div>
+          <Link to="/catalog">View the full catalog <span aria-hidden="true">→</span></Link>
+        </div>
+        {loading ? (
+          <div className="book-grid" aria-label="Loading featured books" aria-busy="true">
+            {Array.from({ length: 4 }, (_, index) => <div className="book-skeleton" key={index} />)}
+          </div>
+        ) : featured.length ? (
+          <div className="book-grid">{featured.map((book) => <BookCard key={book.id} book={book} />)}</div>
+        ) : featuredError ? (
+          <p className="inline-error" role="alert">{featuredError}</p>
+        ) : (
+          <p className="featured-empty">Books are being prepared for the catalog. Please check back soon.</p>
+        )}
+      </section>
     </main>
   );
 }
@@ -55,6 +83,7 @@ function About() {
 
 function App() {
   const { user, logout } = useAuth();
+  const { items } = useReadingList();
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -65,6 +94,7 @@ function App() {
         <nav aria-label="Main navigation">
           <Link to="/catalog">Catalog</Link>
           <Link to="/about">About</Link>
+          {user && <Link to="/reading-list">My list{items.length ? ` (${items.length})` : ''}</Link>}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin">Admin</Link>
           )}
@@ -80,14 +110,23 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/catalog" element={<Catalog />} />
+        <Route path="/books/:id" element={<BookDetail />} />
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
+          path="/reading-list"
+          element={
+            <ProtectedRoute>
+              <ReadingList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <main className="simple-page"><p className="eyebrow">Staff access</p><h1>Library management</h1></main>
+              <BooksAdmin />
             </ProtectedRoute>
           }
         />
