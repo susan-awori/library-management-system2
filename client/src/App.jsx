@@ -11,6 +11,8 @@ import Catalog from './pages/Catalog';
 import BookDetail from './pages/BookDetail';
 import ReadingList from './pages/ReadingList';
 import BooksAdmin from './pages/admin/BooksAdmin';
+import MyBorrowRequests from './pages/MyBorrowRequests';
+import BorrowRequestsAdmin from './pages/admin/BorrowRequestsAdmin';
 
 function Home() {
   const [featured, setFeatured] = useState([]);
@@ -95,8 +97,12 @@ function App() {
           <Link to="/catalog">Catalog</Link>
           <Link to="/about">About</Link>
           {user && <Link to="/reading-list">My list{items.length ? ` (${items.length})` : ''}</Link>}
+          {user && <Link to="/my-requests">Loans</Link>}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
             <Link to="/admin">Admin</Link>
+          )}
+          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
+            <Link to="/admin/borrow-requests">Requests</Link>
           )}
           {user ? (
             <button className="nav-user" type="button" onClick={logout}>
@@ -123,10 +129,26 @@ function App() {
           }
         />
         <Route
+          path="/my-requests"
+          element={
+            <ProtectedRoute>
+              <MyBorrowRequests />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
               <BooksAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/borrow-requests"
+          element={
+            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+              <BorrowRequestsAdmin />
             </ProtectedRoute>
           }
         />

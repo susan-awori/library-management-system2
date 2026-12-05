@@ -14,6 +14,7 @@ export default function BookDetail() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [requesting, setRequesting] = useState(false);
   const saved = items.some((item) => item.bookId === id);
 
   useEffect(() => {
@@ -48,6 +49,24 @@ export default function BookDetail() {
       setError(caught.message || 'Unable to update your reading list');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const requestBorrow = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: `/books/${encodeURIComponent(id)}` } });
+      return;
+    }
+    setRequesting(true);
+    setError('');
+    setNotice('');
+    try {
+      await api.post('/borrow-requests', { bookId: id });
+      setNotice('Your borrow request has been sent to the library team.');
+    } catch (caught) {
+      setError(caught.message || 'Unable to request this book');
+    } finally {
+      setRequesting(false);
     }
   };
 
@@ -87,6 +106,15 @@ export default function BookDetail() {
           <button className="button button-primary" type="button" onClick={toggleReadingList} disabled={saving}>
             {saving ? 'Updating...' : saved ? 'Remove from reading list' : 'Add to reading list'}
           </button>
+          <button
+            className="button button-secondary borrow-book-button"
+            type="button"
+            onClick={requestBorrow}
+            disabled={requesting || book.copiesAvailable < 1}
+          >
+            {requesting ? 'Sending request...' : book.copiesAvailable > 0 ? 'Request to borrow' : 'No copies currently available'}
+          </button>
+          {user && <p className="detail-signin"><Link to="/my-requests">View your borrow requests</Link></p>}
           {!user && <p className="detail-signin">Sign in to save this book to your reading list.</p>}
         </div>
       </section>
