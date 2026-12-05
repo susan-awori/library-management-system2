@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import { useReadingList } from './context/ReadingListContext';
@@ -85,132 +85,139 @@ function App() {
   const { items } = useReadingList();
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <Link className="brand" to="/" aria-label="Open Shelf home">
           <span className="brand-mark" aria-hidden="true">O</span>
           <span>open shelf</span>
         </Link>
-        <nav aria-label="Main navigation">
-          <Link to="/catalog">Catalog</Link>
-          <Link to="/about">Our SDG</Link>
-          {user && <Link to="/reading-list">My list{items.length ? ` (${items.length})` : ''}</Link>}
-          {user && <Link to="/my-requests">Loans</Link>}
-          {user && <Link to="/spaces/book">Study space</Link>}
-          {user && <Link to="/my-bookings">Bookings</Link>}
-          {user?.role === 'PATRON' && <Link to="/my-waitlist">Waitlist</Link>}
-          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
-            <Link to="/admin">Admin</Link>
+        <nav className="site-navigation" aria-label="Main navigation">
+          <NavLink to="/catalog">Catalog</NavLink>
+          <NavLink to="/about">Our SDG</NavLink>
+          {user?.role === 'PATRON' && (
+            <details className="nav-menu">
+              <summary>My library</summary>
+              <div className="nav-menu-panel">
+                <NavLink to="/reading-list">Reading list{items.length ? ` (${items.length})` : ''}</NavLink>
+                <NavLink to="/my-requests">Borrow requests</NavLink>
+                <NavLink to="/spaces/book">Book a study space</NavLink>
+                <NavLink to="/my-bookings">My bookings</NavLink>
+                <NavLink to="/my-waitlist">My waitlist</NavLink>
+              </div>
+            </details>
           )}
           {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
-            <Link to="/admin/borrow-requests">Requests</Link>
-          )}
-          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
-            <Link to="/admin/bookings">Bookings</Link>
-          )}
-          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
-            <Link to="/admin/waitlist">Waitlist</Link>
-          )}
-          {user && (user.role === 'LIBRARIAN' || user.role === 'ADMIN') && (
-            <Link to="/admin/stats">Impact</Link>
+            <details className="nav-menu">
+              <summary>Staff tools</summary>
+              <div className="nav-menu-panel">
+                <NavLink to="/admin" end>Books & genres</NavLink>
+                <NavLink to="/admin/borrow-requests">Borrow requests</NavLink>
+                <NavLink to="/admin/bookings">Space bookings</NavLink>
+                <NavLink to="/admin/waitlist">Book waitlists</NavLink>
+                <NavLink to="/admin/stats">Impact dashboard</NavLink>
+              </div>
+            </details>
           )}
           {user ? (
-            <button className="nav-user" type="button" onClick={logout}>
-              Sign out <span aria-hidden="true">·</span> {user.name}
+            <button className="nav-user" type="button" aria-label={`Sign out ${user.name}`} onClick={logout}>
+              Sign out
             </button>
           ) : (
             <Link className="nav-cta" to="/login">Sign in</Link>
           )}
         </nav>
       </header>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/books/:id" element={<BookDetail />} />
-        <Route path="/about" element={<AboutSdg />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-          path="/reading-list"
-          element={
-            <ProtectedRoute>
-              <ReadingList />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/my-requests"
-          element={
-            <ProtectedRoute>
-              <MyBorrowRequests />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/spaces/book"
-          element={
-            <ProtectedRoute roles={['PATRON']}>
-              <SpaceBooking />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/my-bookings"
-          element={
-            <ProtectedRoute>
-              <MyBookings />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/my-waitlist"
-          element={
-            <ProtectedRoute roles={['PATRON']}>
-              <MyWaitlist />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <BooksAdmin />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/borrow-requests"
-          element={
-            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <BorrowRequestsAdmin />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/bookings"
-          element={
-            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <BookingsAdmin />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/waitlist"
-          element={
-            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <WaitlistAdmin />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/stats"
-          element={
-            <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
-              <ImpactStats />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <div id="main-content" tabIndex="-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/catalog" element={<Catalog />} />
+          <Route path="/books/:id" element={<BookDetail />} />
+          <Route path="/about" element={<AboutSdg />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/reading-list"
+            element={
+              <ProtectedRoute>
+                <ReadingList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-requests"
+            element={
+              <ProtectedRoute>
+                <MyBorrowRequests />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/spaces/book"
+            element={
+              <ProtectedRoute roles={['PATRON']}>
+                <SpaceBooking />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-waitlist"
+            element={
+              <ProtectedRoute roles={['PATRON']}>
+                <MyWaitlist />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+                <BooksAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/borrow-requests"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+                <BorrowRequestsAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/bookings"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+                <BookingsAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/waitlist"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+                <WaitlistAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/stats"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN', 'ADMIN']}>
+                <ImpactStats />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </div>
       <footer className="site-footer">
         <span>Open Shelf Community Library</span>
         <span>Free access. Shared possibility.</span>
