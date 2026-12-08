@@ -1,0 +1,778 @@
+{
+  "info": {
+    "_postman_id": "bd2e7da9-f633-4c33-9abe-98eb015ac16a",
+    "name": "Open Shelf Library API",
+    "description": "Open Shelf API requests. Start the API and log in to save a JWT for protected requests. Use the patron demo account for patron actions; change the Login request body to a librarian or admin account for staff-only actions. Book, genre, borrow request, space, and booking IDs may need to be replaced with records from your database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "api_base",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookId",
+      "value": "replace-with-book-id",
+      "type": "string"
+    },
+    {
+      "key": "genreId",
+      "value": "replace-with-genre-id",
+      "type": "string"
+    },
+    {
+      "key": "borrowRequestId",
+      "value": "replace-with-borrow-request-id",
+      "type": "string"
+    },
+    {
+      "key": "spaceId",
+      "value": "replace-with-space-id",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "replace-with-booking-id",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check API health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/health",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register patron",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Patron\",\n  \"email\": \"new.patron@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/auth/register",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"Patron123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/auth/login",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/auth/me",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books and genres",
+      "item": [
+        {
+          "name": "List books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/books?page=1&limit=12&search=&genreId=",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "genreId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/books/{{bookId}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create book (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"A New Learning Journey\",\n  \"author\": \"A. Writer\",\n  \"isbn\": \"9780000000001\",\n  \"description\": \"A sample book description.\",\n  \"genreId\": \"{{genreId}}\",\n  \"copiesTotal\": 2,\n  \"publishedYear\": 2024\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/books",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update book (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated book description.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/books/{{bookId}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete book (staff)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/books/{{bookId}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List genres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/genres",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "genres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create genre (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Community Learning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/genres",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "genres"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reading list",
+      "item": [
+        {
+          "name": "Get my reading list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/reading-list",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "reading-list"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add book to my reading list",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/reading-list/{{bookId}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "reading-list",
+                "{{bookId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove book from my reading list",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/reading-list/{{bookId}}",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "reading-list",
+                "{{bookId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrow requests",
+      "item": [
+        {
+          "name": "Create borrow request (patron)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/borrow-requests",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my borrow requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests/mine",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests",
+                "mine"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List all borrow requests (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve borrow request (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests/{{borrowRequestId}}/approve",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests",
+                "{{borrowRequestId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject borrow request (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests/{{borrowRequestId}}/reject",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests",
+                "{{borrowRequestId}}",
+                "reject"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark as borrowed (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests/{{borrowRequestId}}/borrow",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests",
+                "{{borrowRequestId}}",
+                "borrow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark as returned (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/borrow-requests/{{borrowRequestId}}/return",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "borrow-requests",
+                "{{borrowRequestId}}",
+                "return"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Study spaces and bookings",
+      "item": [
+        {
+          "name": "List active spaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/spaces",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "spaces"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create space (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Quiet Study Room\",\n  \"capacity\": 4,\n  \"description\": \"A quiet shared study room.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/spaces",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "spaces"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create booking (patron)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{spaceId}}\",\n  \"date\": \"2027-01-20\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"10:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{api_base}}/bookings",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/bookings/mine",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "bookings",
+                "mine"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List all bookings (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/bookings",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Waitlist",
+      "item": [
+        {
+          "name": "Join book waitlist (patron)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/books/{{bookId}}/waitlist",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "waitlist"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Leave book waitlist (patron)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/books/{{bookId}}/waitlist",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}",
+                "waitlist"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my waitlist entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/waitlist/mine",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "waitlist",
+                "mine"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List waitlist entries (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/waitlist",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "waitlist"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Impact",
+      "item": [
+        {
+          "name": "Get impact dashboard stats (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base}}/admin/stats",
+              "host": [
+                "{{api_base}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
